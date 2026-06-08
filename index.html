@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinelas da Informação</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#050505;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+color:white;
+overflow-x:hidden;
+}
+
+body::before{
+content:'';
+position:fixed;
+width:100%;
+height:100%;
+background:
+radial-gradient(circle at center,
+rgba(0,255,170,.15),
+transparent 60%);
+animation:pulse 4s infinite;
+}
+
+@keyframes pulse{
+50%{transform:scale(1.2);}
+}
+
+.container{
+width:100%;
+max-width:850px;
+background:rgba(10,10,10,.9);
+border:1px solid rgba(0,255,170,.2);
+border-radius:25px;
+padding:30px;
+backdrop-filter:blur(10px);
+box-shadow:0 0 40px rgba(0,255,170,.1);
+}
+
+.badge{
+display:inline-block;
+padding:10px 20px;
+border-radius:30px;
+background:rgba(0,255,170,.1);
+border:1px solid rgba(0,255,170,.3);
+color:#7effcb;
+margin-bottom:20px;
+}
+
+h1{
+font-size:42px;
+text-align:center;
+margin-bottom:10px;
+}
+
+h1 span{
+color:#7effcb;
+}
+
+.subtitle{
+text-align:center;
+color:#bbb;
+margin-bottom:30px;
+}
+
+.card{
+background:rgba(255,255,255,.03);
+border:1px solid rgba(255,255,255,.08);
+border-radius:18px;
+padding:20px;
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin-bottom:10px;
+font-size:18px;
+}
+
+textarea{
+width:100%;
+height:150px;
+background:#0e0e0e;
+border:1px solid #222;
+border-radius:12px;
+padding:15px;
+color:white;
+resize:none;
+}
+
+input[type=file]{
+width:100%;
+padding:15px;
+background:#0e0e0e;
+border-radius:12px;
+border:1px dashed #2effb8;
+color:white;
+margin-bottom:15px;
+}
+
+button{
+width:100%;
+padding:18px;
+font-size:18px;
+font-weight:600;
+border:none;
+border-radius:14px;
+cursor:pointer;
+background:linear-gradient(90deg,#52ffb6,#8fff6a);
+color:black;
+margin-top:15px;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.03);
+}
+
+.resultado{
+display:none;
+margin-top:25px;
+padding:20px;
+border-radius:18px;
+}
+
+.fake{
+background:rgba(255,60,60,.1);
+border:1px solid rgba(255,60,60,.4);
+}
+
+.real{
+background:rgba(0,255,120,.1);
+border:1px solid rgba(0,255,120,.4);
+}
+
+.progress{
+width:100%;
+height:14px;
+background:#111;
+border-radius:20px;
+overflow:hidden;
+margin-top:15px;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#52ffb6,#8fff6a);
+transition:1s;
+}
+
+.motivos{
+margin-top:15px;
+line-height:1.8;
+color:#ddd;
+}
+
+.history{
+margin-top:30px;
+}
+
+.history h3{
+margin-bottom:10px;
+}
+
+.item{
+background:#111;
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+font-size:14px;
+}
+
+.preview img{
+max-width:100%;
+border-radius:12px;
+margin-top:10px;
+}
+
+.preview video{
+width:100%;
+border-radius:12px;
+margin-top:10px;
+}
+
+footer{
+margin-top:20px;
+text-align:center;
+color:#777;
+font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div style="text-align:center;">
+<div class="badge">Sentinelas da Informação</div>
+</div>
+
+<h1><span>Sentinelas</span> da Informação</h1>
+
+<p class="subtitle">
+Plataforma de análise e verificação de informações para identificar possíveis sinais de desinformação.
+</p>
+
+<div class="card">
+
+<label>Texto da Notícia</label>
+<textarea id="texto" placeholder="Cole aqui a notícia para analisar..."></textarea>
+
+<br><br>
+
+<label>Imagem</label>
+<input type="file" id="imagem" accept="image/*">
+
+<label>Vídeo</label>
+<input type="file" id="video" accept="video/*">
+
+<label>Arquivo</label>
+<input type="file" id="arquivo" accept=".pdf,.txt,.doc,.docx">
+
+<div class="preview" id="preview"></div>
+
+<button onclick="analisar()">
+Analisar Conteúdo
+</button>
+
+</div>
+
+<div id="resultado" class="resultado">
+<h2 id="titulo"></h2>
+
+<div class="progress">
+<div class="bar" id="barra"></div>
+</div>
+
+<div class="motivos" id="motivos"></div>
+</div>
+
+<div class="history">
+<h3>Histórico de análises</h3>
+<div id="historico"></div>
+</div>
+
+<footer>
+Sentinelas da Informação • Sistema de Verificação Inteligente
+</footer>
+
+</div>
+
+<script>
+
+const preview = document.getElementById("preview");
+
+document.getElementById("imagem").addEventListener("change", function(e){
+
+const file = e.target.files[0];
+if(!file) return;
+
+const reader = new FileReader();
+
+reader.onload = function(event){
+
+preview.innerHTML += `
+<h4>Imagem enviada</h4>
+<img src="${event.target.result}">
+`;
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+document.getElementById("video").addEventListener("change", function(e){
+
+const file = e.target.files[0];
+if(!file) return;
+
+const url = URL.createObjectURL(file);
+
+preview.innerHTML += `
+<h4>Vídeo enviado</h4>
+<video controls>
+<source src="${url}">
+</video>
+`;
+
+});
+
+document.getElementById("arquivo").addEventListener("change", function(e){
+
+const file = e.target.files[0];
+if(!file) return;
+
+preview.innerHTML += `
+<div class="item">
+Nome: ${file.name}<br>
+Tamanho: ${(file.size/1024).toFixed(2)} KB
+</div>
+`;
+
+});
+
+function analisar(){
+
+const texto = document.getElementById("texto").value.toLowerCase();
+
+let score = 0;
+let motivos = [];
+
+const suspeitas = [
+"urgente",
+"compartilhe",
+"verdade escondida",
+"não querem que você saiba",
+"cura definitiva",
+"100% comprovado",
+"milagre",
+"segredo",
+"mídia mente",
+"todos os médicos escondem",
+"ganhe dinheiro fácil",
+"clique agora"
+];
+
+suspeitas.forEach(item=>{
+if(texto.includes(item)){
+score++;
+motivos.push("Expressão suspeita encontrada: " + item);
+}
+});
+
+if(texto.length < 80){
+score++;
+motivos.push("Texto muito curto para validação.");
+}
+
+if(texto.includes("!!!")){
+score++;
+motivos.push("Uso excessivo de exclamações.");
+}
+
+const resultado = document.getElementById("resultado");
+const titulo = document.getElementById("titulo");
+const barra = document.getElementById("barra");
+const motivosDiv = document.getElementById("motivos");
+
+resultado.style.display="block";
+
+let confianca;
+
+if(score >= 3){
+
+resultado.className="resultado fake";
+
+confianca=Math.min(score*20,95);
+
+titulo.innerHTML="Possível Fake News";
+
+motivosDiv.innerHTML=
+"<b>Motivos encontrados:</b><br><br>" +
+motivos.join("<br>");
+
+}else{
+
+resultado.className="resultado real";
+
+confianca=90-(score*10);
+
+titulo.innerHTML="Baixo nível de suspeita";
+
+motivosDiv.innerHTML=
+"Não foram encontrados muitos padrões suspeitos. Mesmo assim, confirme em fontes confiáveis.";
+
+}
+
+barra.style.width=confianca+"%";
+
+const historico=document.getElementById("historico");
+
+const item=document.createElement("div");
+
+item.className="item";
+
+item.innerHTML=
+new Date().toLocaleString()+
+" • Resultado: "+
+titulo.innerText+
+" • Confiança: "+
+confianca+"%";
+
+historico.prepend(item);
+}
+
+</script>
+
+</body>
+</html>
